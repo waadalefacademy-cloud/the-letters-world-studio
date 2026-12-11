@@ -1,0 +1,105 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #F4F6C8;
+  color: #59476A;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #806F92;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  font-size: 16px;
+}
+
+main {
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.editor,
+.character-area {
+  background: white;
+  padding: 22px;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #806F9220;
+}
+
+textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 15px;
+  border: 2px solid #806F92;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+input {
+  display: block;
+  margin: 15px 0;
+  max-width: 100%;
+}
+
+button {
+  background: #806F92;
+  color: white;
+  border: none;
+  padding: 13px 18px;
+  margin: 5px 2px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #59476A;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+audio {
+  width: 100%;
+  margin-top: 15px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 15px;
+  background: #F4F6C8;
+}
+
+#download {
+  display: block;
+  margin-top: 20px;
+  color: #806F92;
+  font-weight: bold;
+}
+
+@media(max-width: 800px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
