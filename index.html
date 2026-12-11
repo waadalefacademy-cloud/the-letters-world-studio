@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Letters World Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>💜 The Letters World Studio</h1>
+    <p>Alef Academy</p>
+  </header>
+
+  <main>
+    <section class="editor">
+      <h2>Meet your character!</h2>
+
+      <label>Upload voice</label>
+      <input type="file" id="audioFile" accept="audio/*">
+
+      <h3>Introduction</h3>
+      <textarea readonly id="script">Heyyy, friends! I'm The Letters World!
+
+Yes! I'm a BOOK... but not just any book! Hehe!
+
+I'm here to take you on a super fun adventure into the world of Arabic letters!
+
+Are you ready? Let's goooo!</textarea>
+
+      <button id="preview">▶ Preview</button>
+      <button id="export">🎬 Create video</button>
+
+      <audio id="audio" controls></audio>
+      <p id="status">Upload your voice to begin!</p>
+      <a id="download" hidden>Download video</a>
+    </section>
+
+    <section class="character-area">
+      <h2>Say hello!</h2>
+      <canvas id="videoCanvas" width="900" height="900"></canvas>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
