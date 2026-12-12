@@ -14,23 +14,22 @@ let audioSource;
 let audioDestination;
 let audioReady = false;
 let audioUrl;
-let recorder;
-let chunks = [];
 
-character.onload = draw;
+character.onload = () => {
+  draw();
+};
 
 character.onerror = () => {
   status.textContent = "Character image not found!";
 };
 
-function draw() {
+function draw(time = 0) {
+  const t = time / 1000;
+
   ctx.clearRect(0, 0, 900, 900);
+
   ctx.fillStyle = "#F4F6C8";
   ctx.fillRect(0, 0, 900, 900);
-
-  if (character.complete && character.naturalWidth) {
-    ctx.drawImage(character, 0, 0, 900, 900);
-  }
 
   let volume = 0;
 
@@ -48,8 +47,36 @@ function draw() {
     volume = Math.sqrt(sum / data.length);
   }
 
+  // Whole character animation
+  const talking = audioReady && !audio.paused;
+
+  const bounce = Math.sin(t * 3) * 9;
+  const sway = Math.sin(t * 1.8) * 0.055;
+  const breathing = Math.sin(t * 2.5) * 0.018;
+
+  const energy = Math.min(volume * 5, 1);
+
+  const rotation = sway + Math.sin(t * 7) * energy * 0.035;
+
+  const scaleX = 1 + breathing + energy * 0.015;
+  const scaleY = 1 - breathing + energy * 0.025;
+
+  ctx.save();
+
+  ctx.translate(450, 450 + bounce);
+  ctx.rotate(rotation);
+  ctx.scale(scaleX, scaleY);
+  ctx.translate(-450, -450);
+
+  // Draw the whole book
+  if (character.complete && character.naturalWidth) {
+    ctx.drawImage(character, 0, 0, 900, 900);
+  }
+
+  // Animated mouth
   const x = 900 * 0.515;
   const y = 900 * 0.535;
+
   const opening = Math.min(volume * 12, 1);
 
   const gradient = ctx.createRadialGradient(
@@ -66,41 +93,69 @@ function draw() {
 
   if (opening > 0.035) {
     ctx.fillStyle = "#512D46";
+
     ctx.beginPath();
+
     ctx.ellipse(
-      x, y + 3,
+      x,
+      y + 3,
       37 + opening * 13,
       3 + opening * 37,
-      0, 0, Math.PI * 2
+      0,
+      0,
+      Math.PI * 2
     );
+
     ctx.fill();
 
     ctx.fillStyle = "#E98C9B";
     ctx.beginPath();
+
     ctx.ellipse(
-      x, y + 20,
-      23, 12,
-      0, 0, Math.PI * 2
+      x,
+      y + 20,
+      23,
+      12,
+      0,
+      0,
+      Math.PI * 2
     );
+
     ctx.fill();
+
   } else {
     ctx.strokeStyle = "#512D46";
     ctx.lineWidth = 5;
+
     ctx.beginPath();
-    ctx.arc(x, y - 3, 35, 0.2, Math.PI - 0.2);
+
+    ctx.arc(
+      x,
+      y - 3,
+      35,
+      0.2,
+      Math.PI - 0.2
+    );
+
     ctx.stroke();
   }
+
+  ctx.restore();
 
   requestAnimationFrame(draw);
 }
 
+// Upload voice
 document.getElementById("audioFile")
 .addEventListener("change", event => {
+
   const file = event.target.files[0];
 
   if (!file) return;
 
-  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  if (audioUrl) {
+    URL.revokeObjectURL(audioUrl);
+  }
 
   audioUrl = URL.createObjectURL(file);
   audio.src = audioUrl;
@@ -109,9 +164,13 @@ document.getElementById("audioFile")
   status.textContent = "Voice uploaded successfully! 💜";
 });
 
+// Audio setup
 async function setupAudio() {
+
   if (!audioContext) {
+
     audioContext = new AudioContext();
+
     analyser = audioContext.createAnalyser();
     analyser.fftSize = 512;
 
@@ -122,6 +181,7 @@ async function setupAudio() {
       audioContext.createMediaElementSource(audio);
 
     audioSource.connect(analyser);
+
     analyser.connect(audioContext.destination);
     analyser.connect(audioDestination);
   }
@@ -129,20 +189,25 @@ async function setupAudio() {
   await audioContext.resume();
 }
 
+// Preview
 document.getElementById("preview").onclick =
 async () => {
+
   if (!audioReady) {
     status.textContent = "Upload a voice first!";
     return;
   }
 
   await setupAudio();
+
   audio.currentTime = 0;
   await audio.play();
 };
 
+// Export video
 document.getElementById("export").onclick =
 async () => {
+
   if (!audioReady) {
     status.textContent = "Upload a voice first!";
     return;
@@ -153,21 +218,25 @@ async () => {
   const stream = canvas.captureStream(30);
 
   audioDestination.stream.getAudioTracks()
-    .forEach(track => stream.addTrack(track));
+  .forEach(track => stream.addTrack(track));
 
   const recorder = new MediaRecorder(stream);
   const parts = [];
 
   recorder.ondataavailable = event => {
-    if (event.data.size) parts.push(event.data);
+    if (event.data.size) {
+      parts.push(event.data);
+    }
   };
 
   recorder.onstop = () => {
+
     const video = new Blob(parts, {
       type: "video/webm"
     });
 
     const url = URL.createObjectURL(video);
+
     const link = document.getElementById("download");
 
     link.href = url;
@@ -179,16 +248,20 @@ async () => {
   };
 
   audio.currentTime = 0;
+
   recorder.start();
 
   await audio.play();
 
-  status.textContent = "Creating your video...";
+  status.textContent = "Creating your animated video...";
 
   audio.onended = () => {
+
     if (recorder.state !== "inactive") {
+
       recorder.stop();
+
       stream.getTracks().forEach(track => track.stop());
-    };
+    }
   };
 };
